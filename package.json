@@ -1,0 +1,12 @@
+{
+  "name": "claim-check",
+  "version": "0.5.1",
+  "private": true,
+  "type": "module",
+  "description": "Browser extension: flag health claims, trace sponsors, draft human-sent letters.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "package": "bash scripts/package.sh"
+  },
+  "license": "MIT"
+}

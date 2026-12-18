@@ -1,0 +1,58 @@
+{
+  "manifest_version": 3,
+  "name": "Claim Check: Health Sponsor Accountability",
+  "short_name": "Claim Check",
+  "version": "0.5.1",
+  "description": "Check a health claim against cited evidence, trace who sponsors the post, and draft factual letters that you review and send.",
+  "permissions": [
+    "activeTab",
+    "contextMenus",
+    "storage",
+    "unlimitedStorage",
+    "scripting"
+  ],
+  "background": {
+    "service_worker": "src/background.js",
+    "scripts": [
+      "src/background.js"
+    ],
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Flag this post (Claim Check)",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "options_ui": {
+    "page": "src/app/app.html",
+    "open_in_tab": true
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{caae3e65-520f-40d5-8274-4a7ad31d05ad}",
+      "strict_min_version": "121.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "homepage_url": "https://github.com/OWNER/claim-check"
+}

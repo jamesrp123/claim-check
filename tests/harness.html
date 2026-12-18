@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Claim Check harness</title>
+<link rel="stylesheet" href="../src/app/app.css"></head>
+<body>
+<header><a href="#" class="brand">Claim Check</a><nav><a href="#">Cases</a><a href="#settings">Settings</a></nav></header>
+<main id="view"></main>
+<script type="module">
+  // In-memory stand-in for chrome.storage so the real app UI can be rendered outside the browser extension.
+  const mem = {};
+  globalThis.chrome = { storage: { local: {
+    get: async (k) => ({ [k]: mem[k] }),
+    set: async (o) => Object.assign(mem, o)
+  } } };
+  const { buildCase } = await import('../src/lib/case.js');
+  const { instagramCapture } = await import('./fixtures.mjs');
+  const c = await buildCase(instagramCapture, null);
+  const confirm = new URLSearchParams(location.search).get('confirm') !== '0';
+  if (confirm) {
+    c.claims.find((x) => x.kbId === 'statins-harmful').reviewerVerdict = 'misleading';
+    c.claims.find((x) => x.kbId === 'supplement-disease-claim').reviewerVerdict = 'misleading';
+  }
+  c.brand = { name: 'CardioClear', domain: 'cardioclear.example.com', contactEmail: 'partners@cardioclear.example.com', contactVerified: true };
+  mem.cases = { [c.id]: c };
+  mem.settings = { name: 'Jane Doe', credentials: 'MD', affiliation: 'Cardiology Fellow' };
+  location.hash = 'case=' + c.id;
+  const extra = new URLSearchParams(location.search).get('inject');
+  await import('../src/app/app.js');
+  if (extra) setTimeout(() => {
+    const b = document.getElementById('d-body'); b.value = b.value + '\n' + extra; b.dispatchEvent(new Event('input'));
+    const r = document.getElementById('d-reviewed'); r.checked = true; r.dispatchEvent(new Event('change'));
+  }, 300);
+  setTimeout(() => { document.title = 'READY ' + document.getElementById('d-copy')?.disabled; }, 800);
+</script>
+</body></html>
