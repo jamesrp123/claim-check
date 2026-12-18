@@ -26,6 +26,7 @@ If you used an AI assistant to help, the same check applies. You are the author 
 | A pattern worth investigating or publicising | Truth in Advertising (TINA.org) tip form |
 | Deceptive advertising by a company in a particular state | That state attorney general's consumer-protection division |
 | Health misinformation or unlabelled paid content on a platform | The platform's own report tools |
+| A creator who presents a professional credential (RN, MD, RD…) while making the claim | The licensing board, **only** after confirming an active licence, limited to verifiable public content, and only if you're prepared to stand behind a complaint about someone's livelihood |
 | The advertiser itself | A factual letter to its partnerships or legal contact (often the fastest route) |
 
 ## Why this approach works and protects you

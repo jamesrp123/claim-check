@@ -4,7 +4,13 @@ import { VERDICT_LABELS } from './claims-kb.js';
 export const REPORT_LINKS = {
   ftc: { label: 'FTC: ReportFraud.ftc.gov', url: 'https://reportfraud.ftc.gov/' },
   ftcGuides: { label: "FTC Endorsement Guides: What People Are Asking", url: 'https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking' },
-  fdaOnline: { label: 'FDA: Reporting Unlawful Sales of Medical Products on the Internet', url: 'https://www.fda.gov/safety/report-problem/reporting-unlawful-sales-medical-products-internet' },
+  fdaOnline: { label: 'FDA: Report a problem (supplements are routed to the Safety Reporting Portal)', url: 'https://contact.fda.gov/report-problem' },
+  tina: { label: 'Truth in Advertising (TINA.org): Report an Ad', url: 'https://truthinadvertising.org/report-an-ad/' },
+  stateAg: { label: 'Find your state attorney general (NAAG)', url: 'https://www.naag.org/find-my-ag/' },
+  amazonAssociates: { label: 'Amazon Associates: Contact us (report a policy violation)', url: 'https://affiliate-program.amazon.com/home/contact' },
+  nad: { label: 'BBB National Programs: file an advertising challenge (NAD)', url: 'https://bbbprograms.org/programs/advertising/challenge' },
+  nursingBoards: { label: 'NCSBN: contact a state board of nursing', url: 'https://www.ncsbn.org/membership/us-members/contact-bon.page' },
+  medicalBoards: { label: 'FSMB: contact a state medical or osteopathic board', url: 'https://www.fsmb.org/link/e5880db5fb624b639c1b76714e80510c.aspx' },
   medwatch: { label: 'FDA MedWatch (only if a patient was harmed)', url: 'https://www.fda.gov/safety/medwatch-fda-safety-information-and-adverse-event-reporting-program' },
   wayback: (url) => ({ label: 'Save a public archive copy (Wayback Machine)', url: 'https://web.archive.org/save/' + url })
 };
@@ -188,4 +194,146 @@ Evidence: ${[...new Set(claims.flatMap((x) => (x.customSources?.length ? x.custo
 
 export function mailtoHref({ to, subject, body }) {
   return `mailto:${encodeURIComponent(to || '')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+
+// ---- More avenues ----------------------------------------------------------
+// Each returns { subject, body, applicable, note }. All are drafts: the person files them.
+
+function evidenceUrls(claims) {
+  return [...new Set(claims.flatMap((x) => (x.customSources?.length ? x.customSources : kbEntry(x.kbId)?.sources || []).map((s) => s.url)))];
+}
+function codesLine(c) {
+  const codes = [...new Set([...(c.money?.codes || []).map((x) => x.code.toUpperCase()), ...(c.dossier?.sponsorLinks || []).filter((l) => l.code).map((l) => l.code)])];
+  return codes.length ? codes.join(', ') : '';
+}
+function brandsLine(c) {
+  const names = [...new Set([c.brand?.name, ...(c.dossier?.brands || []).map((b) => b.entities?.[0]?.name || b.name)].filter(Boolean))];
+  return names.slice(0, 8).join(', ');
+}
+
+// Affiliate networks and storefronts the creator is paid through.
+export function affiliateNetworks(c) {
+  const seen = new Map();
+  const add = (network, host, href, code) => {
+    if (!network) return;
+    const k = network.replace(/\s*\(.*\)$/, '');
+    const cur = seen.get(k) || { network: k, examples: [] };
+    if (cur.examples.length < 3) cur.examples.push({ host, href, code });
+    seen.set(k, cur);
+  };
+  for (const l of c.money?.links || []) if (l.kind === 'affiliate') add(l.network || (l.params || []).find((p) => !p.param.startsWith('utm_'))?.label, l.host, l.href, l.code);
+  for (const l of c.dossier?.sponsorLinks || []) if (l.tracked) add(l.network, l.host, l.href, l.code);
+  return [...seen.values()];
+}
+
+const NETWORK_NOTES = {
+  'Amazon Associates': 'Amazon\'s Associates Operating Agreement requires associates to disclose that they earn from qualifying purchases.',
+  'Amazon Associates tag': 'Amazon\'s Associates Operating Agreement requires associates to disclose that they earn from qualifying purchases.',
+  'Amazon Influencer storefront': 'Amazon\'s Associates Operating Agreement requires associates to disclose that they earn from qualifying purchases.'
+};
+
+export function affiliateReport(c) {
+  const nets = affiliateNetworks(c);
+  const claims = confirmedClaims(c);
+  const d = c.money?.disclosure;
+  return {
+    subject: `Undisclosed affiliate promotion of health products by ${c.creator || '[creator]'}`,
+    applicable: nets.length > 0,
+    note: nets.length ? `Networks found: ${nets.map((n) => n.network).join(', ')}. Send one copy to each network's support or compliance contact. Brand-run programs (Refersion, UpPromote, Everflow, a brand's own code) are covered by the letter to the brand.` : 'No affiliate network was found on this case. Run sponsor research first.',
+    body:
+`Hello,
+
+I am reporting a participant in your program. ${c.creator || '[creator]'} promotes health products through your tracked links or codes:
+${nets.map((n) => `- ${n.network}: ${n.examples.map((e) => e.href + (e.code ? ` (code ${e.code})` : '')).join(' ; ')}`).join('\n') || '- [links]'}
+
+Where seen: ${c.capture.url} (viewed ${fmtDate(c.capture.capturedAt)})
+Disclosure: ${d?.status === 'missing' ? 'I could not find a disclosure of the commercial relationship' + (d.dmKeyword ? `; links and codes are sent by automated DM when people comment "${d.dmKeyword}"` : '') + '.' : d?.status === 'weak' ? `only an unclear tag (${d.weakTag}).` : '[describe]'}
+${nets.map((n) => NETWORK_NOTES[n.network]).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join('\n')}
+${claims.length ? `\nThe promotion includes these health claims, which conflict with current evidence:\n${claims.map((x, i) => `${i + 1}. "${x.quote}"`).join('\n')}\nEvidence: ${evidenceUrls(claims).join(' ')}\n` : ''}
+I'd appreciate a review under your program's disclosure and acceptable-content terms.`
+  };
+}
+
+export function stateAgReport(c) {
+  const claims = confirmedClaims(c);
+  const d = c.money?.disclosure;
+  return {
+    subject: `Consumer complaint: health product marketing by ${c.creator || '[creator]'}${brandsLine(c) ? ` for ${brandsLine(c)}` : ''}`,
+    applicable: claims.length > 0,
+    note: 'File with the consumer protection office of your own state (and, if different, the state where the brand is based; sponsor research lists the company and its location when it can). Most offices take online complaints.',
+    body:
+`Business(es): ${brandsLine(c) || '[brand names and websites]'}${c.brand?.domain ? ` (${c.brand.domain})` : ''}
+Promoter: ${c.creator || '[creator]'}, ${c.capture.url}
+Date seen: ${fmtDate(c.capture.capturedAt)}
+${codesLine(c) ? `Discount codes / affiliate links: ${codesLine(c)}\n` : ''}Disclosure of payment: ${d?.status === 'missing' ? 'none found' : d?.status || 'not assessed'}
+
+What was claimed, and the evidence:
+${claimBlock(claims)}
+
+I did not buy the product. I am reporting the marketing so the office can consider whether it is consistent with the state's consumer protection law.${c.archiveUrl ? `\n\nArchive: ${c.archiveUrl}` : ''}`
+  };
+}
+
+const CRED_RE = /\b(RN|BSN|MSN|NP|FNP(?:-C)?|APRN|CRNA|LPN|MD|DO|PA-C|DC|ND|NMD|RD|RDN|PharmD|DNP|CNM)\b|\b(registered nurse|nurse practitioner|physician|pharmacist|dietitian|chiropractor|midwife)\b/;
+export function creatorCredentials(c) {
+  const found = new Set(c.capture?.platform?.credentials || []);
+  const text = [c.capture?.platform?.bio, c.capture?.platform?.caption, c.capture?.text, c.capture?.meta?.ogTitle].filter(Boolean).join('\n');
+  for (const m of text.matchAll(new RegExp(CRED_RE, 'g'))) found.add(m[1] || m[2]);
+  return [...found];
+}
+const isNurse = (creds) => creds.some((x) => /^(RN|BSN|MSN|NP|FNP|APRN|CRNA|LPN|DNP|CNM)|nurse|midwife/i.test(x));
+
+export function boardReport(c) {
+  const creds = creatorCredentials(c);
+  const claims = confirmedClaims(c);
+  const nurse = isNurse(creds);
+  return {
+    subject: `Information for the board: public health claims by a licensee (${c.creator || '[creator]'})`,
+    applicable: creds.length > 0 && claims.length > 0,
+    note: creds.length
+      ? `Credential shown: ${creds.join(', ')}. Confirm the license and state first (${nurse ? 'Nursys or the board\'s lookup' : 'the board\'s license lookup'}); file only if a current license matches. Boards act on professional conduct, so keep to what was said and sold.${nurse ? ' NCSBN and other nursing organizations said in 2021 that nurses who spread misinformation may face board action.' : ''}`
+      : 'No professional credential was found in the captured text. A board complaint applies only if the creator holds a license.',
+    body:
+`Licensee: ${c.creator || '[name]'}${creds.length ? `, presenting as ${creds.join(', ')}` : ''}; license number and state: [confirm via license lookup]
+Where: ${c.capture.url} (viewed ${fmtDate(c.capture.capturedAt)})
+
+The licensee uses the credential while promoting products${codesLine(c) ? ` with personal discount codes or affiliate links (${codesLine(c)})` : ''}${brandsLine(c) ? ` from ${brandsLine(c)}` : ''}, and makes these health claims to the public:
+
+${claimBlock(claims)}
+${c.money?.disclosure?.status === 'missing' ? '\nI could not find any disclosure that the licensee is paid for these promotions.\n' : ''}
+I am submitting this so the board can review whether it is consistent with the professional standards that apply to the licensee.${nurse ? '\n\nReference: NCSBN news release on the joint nursing-organization policy brief about nurses spreading misinformation (2021): https://www.ncsbn.org/news/leading-nursing-organizations-issue-policy-brief-regarding-nurses-spreading-misinformation-about-covid19' : ''}`
+  };
+}
+
+export function tinaReport(c) {
+  const claims = confirmedClaims(c);
+  const d = c.money?.disclosure;
+  return {
+    subject: `${c.creator || 'Creator'}: ${d?.status === 'missing' ? 'undisclosed affiliate codes and ' : ''}health claims for ${brandsLine(c) || '[products]'}`,
+    applicable: claims.length > 0,
+    note: 'TINA.org is a nonprofit that investigates deceptive marketing and can take tips to the FTC and FDA or publish them. Its form asks whether it may share your contact details with journalists and with regulators; you choose.',
+    body:
+`Where and when: ${c.capture.url}, viewed ${fmtDate(c.capture.capturedAt)}${c.archiveUrl ? ` (archive: ${c.archiveUrl})` : ''}.
+Promoter: ${c.creator || '[creator]'}${creatorCredentials(c).length ? `, presenting as ${creatorCredentials(c).join(', ')}` : ''}.
+Brands: ${brandsLine(c) || '[brands]'}.${codesLine(c) ? ` Codes/links: ${codesLine(c)}.` : ''}
+Disclosure: ${d?.material?.length ? `${d.material.join('; ')}; disclosure ${d.status}.` : 'not assessed.'}
+
+Claims and evidence:
+${claimBlock(claims)}`
+  };
+}
+
+export function nadNote(c) {
+  return {
+    subject: `National advertising concern: ${brandsLine(c) || '[brand]'}`,
+    applicable: false,
+    note: 'BBB National Programs\' National Advertising Division (NAD) takes challenges from companies and organizations (competitors, trade groups, nonprofits). An individual usually gets further through TINA.org, a professional society, or a competing brand. This draft is for passing to one of them.',
+    body:
+`Advertiser(s): ${brandsLine(c) || '[brand]'}${c.brand?.domain ? ` (${c.brand.domain})` : ''}
+Advertising: influencer promotion by ${c.creator || '[creator]'} (${c.capture.url}) and the brand's own site claims found by research${(c.dossier?.brands || []).some((b) => b.siteClaims?.length) ? ':\n' + c.dossier.brands.flatMap((b) => (b.siteClaims || []).slice(0, 3).map((x) => `- ${b.domain}: "${x.quote}" (${x.source})`)).join('\n') : '.'}
+
+Claims at issue:
+${claimBlock(confirmedClaims(c))}`
+  };
 }

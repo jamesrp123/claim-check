@@ -13,8 +13,7 @@ import { getRecording } from '../lib/recordings.js';
 import { fmtTime } from '../lib/media.js';
 import {
   brandLetter, creatorLetter, ftcReport, fdaReport, platformReport,
-  confirmedClaims, toneCheck, mailtoHref, REPORT_LINKS, platformHelp
-} from '../lib/letters.js';
+  confirmedClaims, toneCheck, mailtoHref, REPORT_LINKS, platformHelp, affiliateReport, stateAgReport, boardReport, tinaReport, nadNote } from '../lib/letters.js';
 
 const $view = document.getElementById('view');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -345,7 +344,12 @@ function renderOutreach(settings, host) {
     creator: { name: 'Note to creator', make: () => creatorLetter(c, cachedSettings), email: true, links: [] },
     ftc: { name: 'FTC report', make: () => ftcReport(c), links: [REPORT_LINKS.ftc, REPORT_LINKS.ftcGuides] },
     fda: { name: 'FDA report', make: () => fdaReport(c), links: [REPORT_LINKS.fdaOnline, REPORT_LINKS.medwatch] },
-    platform: { name: 'Platform report', make: () => platformReport(c), links: [platformHelp(cachedHost)].filter((l) => l.url) }
+    platform: { name: 'Platform report', make: () => platformReport(c), links: [platformHelp(cachedHost)].filter((l) => l.url) },
+    affiliate: { name: 'Affiliate programs', make: () => affiliateReport(c), links: [REPORT_LINKS.amazonAssociates] },
+    ag: { name: 'State attorney general', make: () => stateAgReport(c), links: [REPORT_LINKS.stateAg] },
+    board: { name: 'Licensing board', make: () => boardReport(c), links: [REPORT_LINKS.nursingBoards, REPORT_LINKS.medicalBoards] },
+    tina: { name: 'TINA.org', make: () => tinaReport(c), links: [REPORT_LINKS.tina] },
+    nad: { name: 'Ad industry (NAD)', make: () => nadNote(c), links: [REPORT_LINKS.nad] }
   };
   const m = makers[activeTab];
   const tmpl = m.make();
@@ -358,6 +362,7 @@ function renderOutreach(settings, host) {
   el.innerHTML = `
     <div class="tabs">${Object.entries(makers).map(([k, v]) => `<button data-k="${k}" class="${k === activeTab ? 'active' : ''}">${v.name}</button>`).join('')}</div>
     ${activeTab === 'fda' && !tmpl.applicable ? '<p class="notice">None of the confirmed claims is a supplement disease claim, "FDA approved" claim or unapproved-drug claim, so an FDA report may not apply.</p>' : ''}
+    ${tmpl.note ? `<p class="${tmpl.applicable === false && activeTab !== 'nad' ? 'notice' : 'muted'}">${esc(tmpl.note)}</p>` : ''}
     ${activeTab === 'brand' && !c.brand.contactVerified ? '<p class="notice">Confirm the brand contact address in section 2 before sending.</p>' : ''}
     ${m.email ? `<p class="row"><label>To <input type="email" id="d-to" value="${esc(draft.to)}"></label></p>` : ''}
     <p><label>Subject<br><input type="text" id="d-subject" style="width:100%" value="${esc(draft.subject)}"></label></p>

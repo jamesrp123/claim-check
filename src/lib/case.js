@@ -1,5 +1,6 @@
 import { analyzeClaims } from './claims.js';
 import { analyzeMoney } from './money.js';
+import { leadsToCapture } from './recording-leads.js';
 import { sha256Hex, capturedTextForHash } from './packet.js';
 
 export function guessCreator(capture) {
@@ -94,18 +95,29 @@ export async function buildCaseFromRecording(rec, { sourceUrl = '', creator = ''
   const chunks = rec.transcript?.chunks || [];
   const text = transcriptText(chunks);
   const marksText = (rec.marks || []).map((m) => m.quote).join('\n');
+  // On-screen text (captions, overlays, labels) read from the video frames.
+  const screenText = (rec.ocr?.frames || []).map((f) => f.text).join('\n');
+  const lead = rec.leads ? leadsToCapture(rec.leads) : null;
   const capture = {
     url: sourceUrl || `recording:${rec.id}`,
     title: rec.label || 'Screen recording',
     selection: '',
-    text: [text, marksText].filter(Boolean).join('\n'),
+    text: [text, screenText, marksText, lead?.text].filter(Boolean).join('\n'),
     meta: {},
-    links: [],
+    links: lead?.links || [],
     capturedAt: rec.createdAt,
-    platform: { name: 'recording', type: 'recording', recordingId: rec.id, author: (creator || '').replace(/^@/, ''), durationMs: rec.durationMs, caption: '' }
+    platform: {
+      name: 'recording', type: 'recording', recordingId: rec.id, author: (creator || '').replace(/^@/, ''), durationMs: rec.durationMs, caption: '',
+      ...(lead?.paidPartnership ? { paidPartnership: lead.paidPartnership } : {}),
+      ...(lead?.collaborators?.length ? { collaborators: lead.collaborators } : {}),
+      ...(lead?.credentials?.length ? { credentials: lead.credentials } : {})
+    }
   };
-  const { matches, signals } = analyzeClaims(text);
-  for (const m of matches) m.at = timeForQuote(chunks, m.quote);
+  const { matches, signals } = analyzeClaims([text, screenText].filter(Boolean).join('\n'));
+  for (const m of matches) {
+    m.at = timeForQuote(chunks, m.quote);
+    if (m.at == null) { const q = m.quote.toLowerCase().slice(0, 25); const f = (rec.ocr?.frames || []).find((x) => x.text.toLowerCase().replace(/\s+/g, ' ').includes(q)); if (f) { m.at = f.t; m.onScreen = true; } }
+  }
   for (const [i, mk] of (rec.marks || []).entries()) {
     const auto = analyzeClaims(mk.quote).matches[0];
     matches.push({ id: `mark-${i}`, kbId: auto?.kbId || null, quote: mk.quote, at: mk.at, frame: mk.frame, suggestedVerdict: auto?.suggestedVerdict || null, reviewerVerdict: null, reviewerNote: '', manual: true });

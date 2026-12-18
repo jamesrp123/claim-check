@@ -5,6 +5,8 @@ import { buildCaseFromRecording } from '../lib/case.js';
 import { saveCase } from '../lib/store.js';
 import { sha256Hex } from '../lib/packet.js';
 import { VERDICT_LABELS } from '../lib/claims-kb.js';
+import { scanRecording, terminateOcr } from '../lib/ocr.js';
+import { extractLeads } from '../lib/recording-leads.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const $ = (id) => document.getElementById(id);
@@ -101,6 +103,15 @@ export async function renderRecording($view, id) {
         <label>Post URL (if known) <input type="text" id="r-url" value="${esc(rec.sourceUrl)}" placeholder="https://www.instagram.com/reel/…"></label>
       </div>
     </section>
+    <section class="card"><h2>Find sponsors in this recording <small>(automatic)</small></h2>
+      <p class="muted">Reads the text on screen in every changed frame (captions, overlays, "Paid partnership" labels, @tags, links, codes) and combines it with the transcript. Runs on this computer; frames are not uploaded. Transcribe first if the person talks about codes or links.</p>
+      <div class="row">
+        <button class="primary" id="a-run">${rec.leads ? 'Analyze again' : 'Analyze recording'}</button>
+        <button id="a-stop" style="display:none">Stop</button>
+        <span id="a-status" class="muted"></span>
+      </div>
+      <div id="leads"></div>
+    </section>
     <section class="card"><h2>Mark claims</h2>
       <p class="muted">Pause where a claim is said or shown on screen (including text overlays), then mark it. The frame is saved as evidence.</p>
       <div class="row"><button class="primary" id="m-add">Mark claim at current time</button></div>
@@ -117,8 +128,8 @@ export async function renderRecording($view, id) {
       <div id="transcript"></div>
     </section>
     <section class="card"><h2>Make a case</h2>
-      <p class="muted">Creates a case with library matches from the transcript plus your marks. You then confirm each claim as usual.</p>
-      <button class="primary" id="mk-case">Create case from this recording</button>
+      <p class="muted">Creates a case with library matches from the transcript and on-screen text, your marks, and any sponsors found above. Sponsor research then starts automatically on the case (if you have turned research on). You confirm each claim as usual.</p>
+      <button class="primary" id="mk-case">Create case and research sponsors</button>
       <button class="danger" id="r-del">Delete recording</button>
     </section>`;
   const video = $('v');
@@ -196,9 +207,50 @@ export async function renderRecording($view, id) {
       await save({ transcript: { model: $('t-model').value, text: result.text, chunks: result.chunks, at: new Date().toISOString() } });
       status.textContent = 'Done.';
       drawTranscript();
+      if (rec.ocr) { await save({ leads: extractLeads({ ocr: rec.ocr.frames, transcript: rec.transcript.chunks, creator: rec.creator }) }); drawLeads(); }
     } catch (e) {
       status.textContent = 'Transcription failed: ' + e.message;
     } finally { $('t-run').disabled = false; }
+  };
+
+  const drawLeads = () => {
+    const L = rec.leads;
+    if (!L) { $('leads').innerHTML = ''; return; }
+    const at = (x) => `<button class="seek" data-t="${x.t}">${fmtTime(x.t)}</button> <small>${x.source === 'speech' ? 'said' : 'on screen'}</small>`;
+    const rows = [
+      ...L.partners.map((p) => [`<b>Paid partnership</b>${p.partner ? ' with @' + esc(p.partner) : ''}`, at(p)]),
+      ...(L.sponsoredAd ? [['<b>"Sponsored"</b> ad label', at(L.sponsoredAd)]] : []),
+      ...L.codes.map((c) => [`Code <b>${esc(c.code)}</b>: <i>"${esc(c.context)}"</i>`, at(c)]),
+      ...L.urls.map((u) => [`<a href="${esc(u.href)}" target="_blank" rel="noopener">${esc(u.href.replace(/^https:\/\//, ''))}</a>${u.network ? ` <small>(${esc(u.network)})</small>` : u.kind === 'link-in-bio' ? ' <small>(link-in-bio page)</small>' : ''}`, at(u)]),
+      ...L.handles.map((h) => [`@${esc(h.handle)} <small>seen ${h.count}×</small> <button class="set-creator" data-h="${esc(h.handle)}">This is the creator</button>`, at(h)]),
+      ...L.dmKeywords.map((d) => [`Links/codes by DM: <i>"${esc(d.quote)}"</i>`, at(d)]),
+      ...(L.linkInBio ? [['Points viewers to the link in bio', at(L.linkInBio)]] : []),
+      ...L.credentials.map((c) => [`Credential shown or said: <b>${esc(c.credential)}</b> <i>"${esc(c.quote)}"</i>`, at(c)])
+    ];
+    $('leads').innerHTML = rows.length
+      ? `<p><small>Read ${L.counts.frames} frame(s) with text${L.counts.speechChunks ? ` and ${L.counts.speechChunks} transcript line(s)` : ' (no transcript yet)'}. OCR can misread; check each item against the video.</small></p><table>${rows.map(([a, b]) => `<tr><td>${a}</td><td style="width:150px">${b}</td></tr>`).join('')}</table>`
+      : '<p class="muted">No handles, links, codes or sponsor labels were found. Try recording with the caption expanded, or transcribe the audio.</p>';
+    $('leads').querySelectorAll('.seek').forEach((b) => b.onclick = () => { video.currentTime = +b.dataset.t; });
+    $('leads').querySelectorAll('.set-creator').forEach((b) => b.onclick = async () => {
+      $('r-creator').value = b.dataset.h; await save({ creator: b.dataset.h });
+      await save({ leads: extractLeads({ ocr: rec.ocr?.frames || [], transcript: rec.transcript?.chunks || [], creator: b.dataset.h }) }); drawLeads();
+    });
+  };
+  drawLeads();
+  let stopScan = false;
+  $('a-stop').onclick = () => { stopScan = true; };
+  $('a-run').onclick = async () => {
+    const status = $('a-status');
+    $('a-run').disabled = true; $('a-stop').style.display = ''; stopScan = false;
+    try {
+      const frames = await scanRecording(video, { onProgress: (m) => { status.textContent = m; }, shouldStop: () => stopScan });
+      const leads = extractLeads({ ocr: frames, transcript: rec.transcript?.chunks || [], creator: rec.creator });
+      await save({ ocr: { frames, at: new Date().toISOString(), engine: 'tesseract.js 7 (eng)' }, leads });
+      status.textContent = stopScan ? 'Stopped early; showing what was read.' : 'Done.';
+      drawLeads();
+    } catch (e) {
+      status.textContent = 'Analysis failed: ' + e.message;
+    } finally { $('a-run').disabled = false; $('a-stop').style.display = 'none'; terminateOcr(); }
   };
 
   $('mk-case').onclick = async () => {

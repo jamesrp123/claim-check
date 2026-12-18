@@ -8,7 +8,7 @@ Claim Check is a browser extension with no server, no accounts, no analytics and
 
 Everything you create in Claim Check is stored only in your browser profile's extension storage:
 - text, links and a screenshot of a post you choose to flag (read once, from the tab you flag, when you click);
-- screen recordings you make or import, their transcripts and frames;
+- screen recordings you make or import, their transcripts, on-screen text read from them (OCR) and frames;
 - your claim assessments, notes, drafts, sponsor ledgers and research results;
 - your settings, including your name and credentials for letter signatures and, if you add one, an Instagram API access token.
 
@@ -24,6 +24,8 @@ Only in these cases, and only directly from your browser to the site named:
 | Automatic sponsor research, if you turn it on | The creator's public link-in-bio page, brand websites linked from it, api.fda.gov, api.ods.od.nih.gov | Ordinary page or search requests (brand and company names for the FDA and NIH databases). No cookies are sent. |
 | Official Instagram API, if you set it up | graph.facebook.com | Your access token and the username you look up. |
 | You click a link Claim Check shows (searches, Wayback Machine "save", report forms) | That site | Whatever that link contains, in a normal browser tab you opened. |
+
+Speech-to-text and on-screen text recognition (OCR) both run on your computer. The OCR engine and its English model are bundled with the extension, so OCR uses no network at all.
 
 Those sites' own privacy policies apply to those requests.
 

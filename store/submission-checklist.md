@@ -5,8 +5,8 @@ Everything here is done by the account owner. Nothing has been submitted.
 Upload file for all three stores: `dist/claim-check-<version>.zip` from `bash scripts/package.sh`. Images are in `store/images/`. Text is in `store/listing.md`.
 
 ## 0. Before any store
-- [ ] Create the public GitHub repo and push (see the main README). Replace `OWNER` in `manifest.json` (`homepage_url`) and `store/listing.md`.
-- [ ] Confirm the privacy policy URL opens without signing in: `https://github.com/OWNER/claim-check/blob/main/PRIVACY.md`.
+- [ ] Make the GitHub repo public (Settings → General → Danger Zone → Change visibility).
+- [ ] Confirm the privacy policy URL opens without signing in: `https://github.com/jamesrp123/claim-check/blob/main/PRIVACY.md`.
 - [ ] Decide on a publishing email you check often. It can't be changed later on the Chrome Web Store. A dedicated address (not a work or hospital address) is best; it may be shown publicly.
 - [ ] Load `dist/extension` unpacked in Chrome and Firefox and run one case end to end.
 

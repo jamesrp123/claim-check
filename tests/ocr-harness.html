@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><video id="v" muted></video>
+<script type="module">
+// Manual/headless check of on-device OCR on a recording (blob URL, as in the extension).
+import { scanRecording } from '../src/lib/ocr.js';
+import { extractLeads, leadsToCapture } from '../src/lib/recording-leads.js';
+const v = document.getElementById('v');
+window.result = null;
+v.src = URL.createObjectURL(await (await fetch('media/ocr-test.webm')).blob());
+await new Promise((r) => v.readyState >= 1 ? r() : v.addEventListener('loadedmetadata', r, { once: true }));
+try {
+  if (v.duration === Infinity) { v.currentTime = 1e101; await new Promise((r) => v.addEventListener('durationchange', r, { once: true })); v.currentTime = 0; }
+  const t0 = performance.now();
+  const ocr = await scanRecording(v, { every: 1 });
+  const leads = extractLeads({ ocr, transcript: [{ start: 1, text: 'Use my code jane and go to drink l m n t dot com slash jane, link in my bio' }], creator: 'janedoewellness__' });
+  window.result = { ms: Math.round(performance.now() - t0), ocr, leads, cap: leadsToCapture(leads) };
+} catch (e) { window.result = { error: String(e && e.stack || e) }; }
+</script>

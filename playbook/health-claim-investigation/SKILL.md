@@ -50,6 +50,10 @@ Write only what the evidence supports. Templates:
 
 **Platform report**: the platform's own category (e.g. false health information; undisclosed paid partnership).
 
+**Affiliate programs** (Amazon Associates, ShopMy, LTK, Impact…): one short note per network with the tracked links and the missing disclosure; their own terms require disclosure.
+
+**Licensing board**: only if the creator displays a professional credential while making the claim. First confirm an active licence in the board's public lookup (Nursys for nurses). Limit it to verifiable public content and the evidence. Point out to the person that this targets someone's livelihood and is theirs alone to decide.
+
 ### 5. Review gate and summary
 End with:
 - a table of what goes where (brand letter, FTC, FDA, TINA, AG, platform), what's ready, and what the person must check;

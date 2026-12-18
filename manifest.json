@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Claim Check: Health Sponsor Accountability",
   "short_name": "Claim Check",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Check a health claim against cited evidence, trace who sponsors the post, and draft factual letters that you review and send.",
   "permissions": [
     "activeTab",
@@ -54,5 +54,5 @@
   "optional_host_permissions": [
     "https://*/*"
   ],
-  "homepage_url": "https://github.com/OWNER/claim-check"
+  "homepage_url": "https://github.com/jamesrp123/claim-check"
 }

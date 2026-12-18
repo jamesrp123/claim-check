@@ -4,7 +4,7 @@ A free, open-source browser extension for clinicians, scientists and creators wh
 
 - No AI service, no account, no server. Everything runs in your browser and your cases stay on your computer.
 - Works in Chrome, Edge, Brave and Firefox on Mac, Windows and Linux. Safari via one conversion step on a Mac.
-- Version 0.5.1. MIT licensed.
+- Version 0.6.0. MIT licensed.
 
 > **Read [the creator guide](docs/creator-guide.md) before you send anything.** Claim Check drafts factual letters; it never sends them. Every letter is your speech, under your name.
 
@@ -15,7 +15,7 @@ A free, open-source browser extension for clinicians, scientists and creators wh
 3. **Money trail.** Discount codes, affiliate networks (LTK, ShopMy, Amazon, Impact, CJ, Rakuten, Awin, Refersion…), link-in-bio hubs, unwrapped Instagram/YouTube/TikTok redirect links, comment-for-a-code DM funnels, tagged accounts, and a brand guess.
 4. **FTC disclosure check.** Flags posts with a code or affiliate link but no disclosure, or only an ambiguous tag such as `#sp` or `#collab`.
 5. **Evidence packet.** One self-contained HTML file: screenshot, verbatim text, SHA-256 hash of the capture, your confirmed assessments with sources, the commercial relationship, and an optional Wayback Machine archive link.
-6. **Drafts.** Letter to the brand, note to the creator, FTC report, FDA unlawful-online-sales report and platform report text. Drafts:
+6. **Drafts.** Letter to the brand, note to the creator, and report text for the FTC, FDA, the platform, affiliate programs (Amazon Associates, ShopMy, LTK, Impact…), your state attorney general, Truth in Advertising (TINA.org), the ad industry's National Advertising Division (as a draft to pass to a company or organization that can file), and, only when the creator displays a professional credential, the licensing board. Drafts:
    - only include claims you confirmed;
    - stay locked until you tick "I have read this draft…" (any edit un-ticks it);
    - pass a **tone guard** that blocks threats, ultimatums and personal attacks, and warns on legal conclusions;
@@ -24,6 +24,12 @@ A free, open-source browser extension for clinicians, scientists and creators wh
 ### Screen recording
 
 For reels, stories, live video, or anything in an app: record a browser tab or import a screen recording (for example from a phone), mark claims at timestamps including on-screen text, and **transcribe on your own computer** with Whisper (Transformers.js + ONNX Runtime WebAssembly, bundled in `vendor/`). The speech model downloads once from Hugging Face and is cached; audio is never uploaded.
+
+### Find sponsors in a recording
+
+**Analyze recording** reads the text on screen in every changed frame (captions, overlays, the "Paid partnership" label, @tags, links such as `shopmy.us/name`, discount codes, "Comment LINKS" prompts, credentials) and combines it with the transcript ("use my code jane", "link in my bio"). Every finding has a timestamp so you can check it against the video, because OCR can misread. **Create case and research sponsors** turns it all into a case.
+
+OCR runs on your computer with Tesseract.js (WebAssembly). The engine and English model are bundled in `vendor/tesseract/`: nothing is downloaded and no frame leaves the machine.
 
 ### Sponsor ledger and creator lookup
 

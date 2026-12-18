@@ -142,7 +142,7 @@ export function domainGuesses(handle) {
   return h.length >= 3 ? [`${h}.com`, `shop${h}.com`, `get${h}.com`, `${h}.co`] : [];
 }
 
-async function researchSite(seed, { fetchText, maxPages = 8, log }) {
+async function researchSite(seed, { fetchText, fetchRendered = null, maxPages = 8, log }) {
   const out = { ...seed, pages: [], emails: [], entities: [], platforms: [], siteClaims: [], shopify: false, error: '' };
   let home;
   try { home = await fetchText(`https://${seed.domain}/`); } catch (e) { out.error = `Could not load ${seed.domain}: ${e.message}`; return out; }
@@ -157,6 +157,11 @@ async function researchSite(seed, { fetchText, maxPages = 8, log }) {
   }
   for (const c of candidates.slice(0, maxPages)) {
     try { const r = await fetchText(c.href); pages.push({ url: r.url, ...parsePage(r.text, r.url) }); } catch { /* missing page */ }
+  }
+  // Some sites (e.g. drinklmnt.com) only show their email once scripts run: render the contact/privacy page.
+  if (fetchRendered && !pages.some((p) => p.emails.length)) {
+    const targets = pages.filter((p) => /contact|privacy/i.test(p.url)).map((p) => p.url).slice(0, 2);
+    for (const u of targets) { try { const r = await fetchRendered(u); pages.push({ url: r.url, ...parsePage(r.text, r.url) }); } catch { /* skip */ } }
   }
   log?.(`${seed.domain}: read ${pages.length} page(s)`);
   const emails = new Map(), entities = new Map(), platforms = new Map(), claims = new Map();
@@ -285,7 +290,9 @@ export async function investigate({ caseData = null, ledger = null, ledgerSummar
   // Health products first: that is where claims carry risk.
   seeds.sort((a, b) => (!!b.health - !!a.health) || (!!b.tracked - !!a.tracked));
   // Handle-only sponsors: try likely domains.
-  const handles = [caseData?.capture?.platform?.paidPartnership?.partner, ...(ledgerSummary?.sponsors || []).filter((s) => !s.domain && s.score >= 2).map((s) => s.name)].filter(Boolean);
+  // Recordings: @tags read on screen or heard, which may be sponsors.
+  const recTags = caseData?.capture?.platform?.name === 'recording' ? (caseData.capture.platform.collaborators || []).slice(0, 5) : [];
+  const handles = [caseData?.capture?.platform?.paidPartnership?.partner, ...(ledgerSummary?.sponsors || []).filter((s) => !s.domain && s.score >= 2).map((s) => s.name), ...recTags].filter((h) => h && !tokens.some((t) => h.toLowerCase().replace(/[^a-z0-9]/g, '').includes(t)));
   for (const h of [...new Set(handles)]) {
     if (seeds.some((s) => s.name.toLowerCase().replace(/[^a-z0-9]/g, '') === h.toLowerCase().replace(/[^a-z0-9]/g, ''))) continue;
     for (const d of domainGuesses(h)) seeds.push({ domain: d, name: h, why: [`guessed from @${h}`], guessed: true, mustMention: h.replace(/[._]/g, '[ ._-]?') });
@@ -294,7 +301,7 @@ export async function investigate({ caseData = null, ledger = null, ledgerSummar
   for (const seed of seeds.slice(0, maxBrands)) {
     if (seed.guessed && done.has(seed.name)) continue;
     log(`Researching ${seed.domain}…`);
-    const site = await researchSite(seed, { fetchText, log });
+    const site = await researchSite(seed, { fetchText, fetchRendered, log });
     if (site.rejected || (seed.guessed && site.error)) continue;
     done.add(seed.name);
     const names = [...new Set([site.name, ...site.entities.map((e) => e.name.replace(/,?\s*(LLC|L\.L\.C\.|Inc\.?|Corp\.?|Corporation|Ltd\.?|Co\.|Company|PBC|LP)$/i, ''))])].filter((n) => n && n.length > 2).slice(0, 3);

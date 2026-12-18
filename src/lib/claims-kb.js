@@ -161,6 +161,22 @@ export const CLAIMS_KB = [
     ]
   },
   {
+    id: 'homeopathic-flu',
+    topic: 'Colds and flu',
+    title: 'A homeopathic remedy (e.g. Oscillococcinum) prevents or shortens the flu',
+    patterns: [
+      /\b(oscillo\w*|homeopathic|homoeopathic)\b[^.!?\n]{0,100}\b(flu|influenza|cold|sick|virus|symptoms?)\b/i,
+      /\b(flu|influenza)\b[^.!?\n]{0,60}\b(oscillo\w*|boiron)\b/i
+    ],
+    exclude: /\b(no evidence|doesn'?t work|does not work|placebo)\b/i,
+    verdict: 'unproven',
+    summary: 'A Cochrane review (2015, 6 trials) found no evidence that Oscillococcinum prevents influenza-like illness, and the treatment evidence was low quality with no clinically meaningful benefit shown. The FTC (2016) holds OTC homeopathic health claims to the same competent and reliable scientific evidence standard as other health claims.',
+    sources: [
+      { label: 'Homoeopathic Oscillococcinum for preventing and treating influenza and influenza-like illness (CD001957)', org: 'Cochrane', date: '2015-01', url: 'https://pubmed.ncbi.nlm.nih.gov/25629583/' },
+      { label: 'Enforcement Policy Statement on Marketing Claims for OTC Homeopathic Drugs', org: 'FTC', date: '2016-11', url: 'https://www.ftc.gov/system/files/documents/public_statements/996984/p114505_otc_homeopathic_drug_enforcement_policy_statement.pdf' }
+    ]
+  },
+  {
     id: 'mms-bleach',
     topic: 'Dangerous products',
     title: 'Chlorine dioxide / "Miracle Mineral Solution" treats disease',
