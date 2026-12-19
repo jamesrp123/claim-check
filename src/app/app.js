@@ -13,7 +13,7 @@ import { getRecording } from '../lib/recordings.js';
 import { fmtTime } from '../lib/media.js';
 import {
   brandLetter, creatorLetter, ftcReport, fdaReport, platformReport,
-  confirmedClaims, toneCheck, mailtoHref, REPORT_LINKS, platformHelp, affiliateReport, stateAgReport, boardReport, tinaReport, nadNote } from '../lib/letters.js';
+  confirmedClaims, toneCheck, mailtoHref, REPORT_LINKS, platformHelp, affiliateReport, stateAgReport, boardReport, tinaReport, nadNote, isAnonymous, IDENTITY_NOTES } from '../lib/letters.js';
 
 const $view = document.getElementById('view');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -42,7 +42,7 @@ async function renderList() {
   const cases = await listCases();
   const settings = await getSettings();
   $view.innerHTML = `
-    ${settings.name ? '' : `<div class="notice">Add your name and credentials in <a href="#settings">Settings</a> so letters are signed correctly.</div>`}
+    ${!isAnonymous(settings) && !settings.name ? `<div class="notice">You chose to sign drafts with your name. Add it in <a href="#settings">Settings</a>.</div>` : ''}
     <section class="card">
       <h2>Cases</h2>
       <p class="muted">To flag a post: open it, select the caption text (optional), then click the Claim Check toolbar button or right-click and choose <b>Flag selected health claim</b>.</p>
@@ -65,13 +65,17 @@ function renderError(msg) {
 async function renderSettings() {
   const s = await getSettings();
   $view.innerHTML = `
-    <section class="card"><h2>Your details (used to sign letters)</h2>
-      <p class="muted">Stored only in this browser. Nothing is sent anywhere by Claim Check.</p>
+    <section class="card"><h2>How drafts identify you</h2>
+      <p class="muted">Stored only in this browser. Nothing is sent anywhere by Claim Check. You don't need any medical or professional background to use it.</p>
+      <p><label><input type="radio" name="s-identity" value="anonymous" ${isAnonymous(s) ? 'checked' : ''}> <b>Anonymous</b> (default). Drafts carry no name, credentials, workplace or email. Each report tab says whether that place accepts anonymous reports.</label></p>
+      <p><label><input type="radio" name="s-identity" value="named" ${isAnonymous(s) ? '' : 'checked'}> <b>Sign with my name.</b> You can still switch any single letter to anonymous.</label></p>
+      <p><label>About you (optional, used even on anonymous drafts)<br><input type="text" id="s-bg" style="width:100%;max-width:34rem" placeholder="e.g. a parent, a teacher, a registered nurse, a physician" value="${esc(s.background)}"></label><br><small>Leave blank and drafts say "a member of the public".</small></p>
+      <h3 style="font-size:1rem">Only used when you sign</h3>
       <p><label>Name<br><input type="text" id="s-name" value="${esc(s.name)}"></label></p>
-      <p><label>Credentials (e.g. MD, cardiology fellow)<br><input type="text" id="s-cred" value="${esc(s.credentials)}"></label></p>
-      <p><label>Affiliation (optional)<br><input type="text" id="s-aff" value="${esc(s.affiliation)}"></label></p>
+      <p><label>Credentials (optional, e.g. RN, PharmD, MD)<br><input type="text" id="s-cred" value="${esc(s.credentials)}"></label></p>
+      <p><label>Workplace or organization (optional)<br><input type="text" id="s-aff" value="${esc(s.affiliation)}"></label></p>
       <p><label>Reply-to email (optional)<br><input type="email" id="s-email" value="${esc(s.email)}"></label></p>
-      <p><label><input type="checkbox" id="s-disc" ${s.disclaimer === false ? '' : 'checked'}> Add "views are my own" line</label></p>
+      <p><label><input type="checkbox" id="s-disc" ${s.disclaimer === false ? '' : 'checked'}> Add "views are my own, not my employer's" line (only if a workplace is filled in)</label></p>
       <button class="primary" id="s-save">Save</button> <span id="s-ok" class="muted"></span>
     </section>
     <section class="card"><h2>Automatic sponsor research</h2>
@@ -89,6 +93,9 @@ async function renderSettings() {
   drawResearch();
   document.getElementById('s-save').onclick = async () => {
     await saveSettings({
+      ...(await getSettings()),
+      identity: document.querySelector('input[name="s-identity"]:checked')?.value || 'anonymous',
+      background: val('s-bg'),
       name: val('s-name'), credentials: val('s-cred'), affiliation: val('s-aff'), email: val('s-email'),
       disclaimer: document.getElementById('s-disc').checked
     });
@@ -340,8 +347,8 @@ function renderOutreach(settings, host) {
   }
   c.drafts ??= {};
   const makers = {
-    brand: { name: 'Letter to brand', make: () => brandLetter(c, cachedSettings), email: true, links: [] },
-    creator: { name: 'Note to creator', make: () => creatorLetter(c, cachedSettings), email: true, links: [] },
+    brand: { name: 'Letter to brand', make: () => brandLetter(c, cachedSettings, { signed: c.signed?.brand }), email: true, signable: true, links: [] },
+    creator: { name: 'Note to creator', make: () => creatorLetter(c, cachedSettings, { signed: c.signed?.creator }), email: true, signable: true, links: [] },
     ftc: { name: 'FTC report', make: () => ftcReport(c), links: [REPORT_LINKS.ftc, REPORT_LINKS.ftcGuides] },
     fda: { name: 'FDA report', make: () => fdaReport(c), links: [REPORT_LINKS.fdaOnline, REPORT_LINKS.medwatch] },
     platform: { name: 'Platform report', make: () => platformReport(c), links: [platformHelp(cachedHost)].filter((l) => l.url) },
@@ -364,6 +371,7 @@ function renderOutreach(settings, host) {
     ${activeTab === 'fda' && !tmpl.applicable ? '<p class="notice">None of the confirmed claims is a supplement disease claim, "FDA approved" claim or unapproved-drug claim, so an FDA report may not apply.</p>' : ''}
     ${tmpl.note ? `<p class="${tmpl.applicable === false && activeTab !== 'nad' ? 'notice' : 'muted'}">${esc(tmpl.note)}</p>` : ''}
     ${activeTab === 'brand' && !c.brand.contactVerified ? '<p class="notice">Confirm the brand contact address in section 2 before sending.</p>' : ''}
+    ${identityLine(activeTab, m, c, cachedSettings, draft.edited)}
     ${m.email ? `<p class="row"><label>To <input type="email" id="d-to" value="${esc(draft.to)}"></label></p>` : ''}
     <p><label>Subject<br><input type="text" id="d-subject" style="width:100%" value="${esc(draft.subject)}"></label></p>
     <textarea id="d-body">${esc(draft.body)}</textarea>
@@ -413,6 +421,7 @@ function renderOutreach(settings, host) {
     log(`${m.name}: copied`);
   });
   document.getElementById('d-mail')?.addEventListener('click', () => log(`${m.name}: opened in email app`));
+  bind('d-sign', 'change', (e) => { c.signed ??= {}; c.signed[activeTab] = e.target.checked; persist(); renderOutreach(); });
   bind('d-regen', 'click', () => { delete c.drafts[activeTab]; persist(); renderOutreach(); });
   bind('d-sent', 'click', () => { log(`${m.name}: marked sent by user`); document.getElementById('d-msg').textContent = 'Logged.'; });
   refresh();
@@ -426,4 +435,16 @@ function download(name, text, type) {
   a.href = URL.createObjectURL(new Blob([text], { type }));
   a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+// One line under the draft tabs: whether this draft carries the user's identity, and how the
+// destination treats it. Letters (sent from the user's email) get a per-draft "sign" switch.
+function identityLine(tab, m, c, settings, edited) {
+  const anon = isAnonymous(settings, c.signed?.[tab]);
+  const notes = [m.email ? IDENTITY_NOTES.email : '', IDENTITY_NOTES[tab] || ''].filter(Boolean).join(' ');
+  const sign = m.signable
+    ? ` <label><input type="checkbox" id="d-sign" ${anon ? '' : 'checked'}> Sign this one with my name</label>${!anon && !settings?.name ? ' <small>(add your name in <a href="#settings">Settings</a>)</small>' : ''}${edited ? ' <small>(you edited this draft, so press Reset to template to apply)</small>' : ''}`
+    : '';
+  const head = !m.signable ? 'Your name and details are not in this text.' : anon ? 'Anonymous draft.' : 'Signed draft.';
+  return `<p class="muted"><b>${head}</b>${sign}${notes ? `<br>${esc(notes)}` : ''}</p>`;
 }

@@ -50,6 +50,8 @@ They must have read the draft first. If they haven't, show it to them in full.
 - For an email, open it in their own email app as a new message with the address, subject and body filled in (for example with a `mailto:` link). **They** press Send. Don't send it for them, even if a tool would let you.
 - For a regulator or platform form (FTC, FDA, TINA.org, Instagram), give them the link and the text to paste. **They** submit it.
 
-Remind them once: it goes out under their name, so every line should be something they'd stand behind.
+Drafts are anonymous unless they ask to sign: no name, credentials, workplace, email or phone, and no assumption that they work in health care. Tell them which forms can't be anonymous (most state attorney general forms; some licensing boards) before they file. An email still shows their address.
+
+Remind them once: they are responsible for what they send, signed or not, so every line should be something they'd stand behind.
 
 Not legal or medical advice.

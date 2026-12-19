@@ -76,14 +76,44 @@ function claimBlock(claims, { withSources = true } = {}) {
   }).join('\n\n');
 }
 
-function signature(settings) {
+// ---- Who is speaking -------------------------------------------------------
+// Drafts are anonymous unless the user chooses "Sign with my name" in Settings or on a draft.
+// Anonymous drafts carry no name, credentials, affiliation or email. They may say who the
+// sender is in general terms ("a parent", "a nurse") if the user fills in "About you".
+// Nothing assumes the user is a clinician.
+export function isAnonymous(settings, signed) {
+  if (signed === true) return false;
+  if (signed === false) return true;
+  return (settings?.identity || 'anonymous') !== 'named';
+}
+function nameLine(s) {
+  return [s?.name, s?.credentials].filter(Boolean).join(', ') || '[your name]';
+}
+function introAs(s) {
+  return (s?.background || '').trim() || 'a member of the public';
+}
+function signature(settings, anon) {
   const s = settings || {};
-  const lines = [[s.name, s.credentials].filter(Boolean).join(', ') || '[Your name, credentials]'];
+  if (anon) return 'A member of the public';
+  const lines = [nameLine(s)];
   if (s.affiliation) lines.push(s.affiliation);
   if (s.email) lines.push(s.email);
-  if (s.disclaimer !== false) lines.push('', 'The views here are my own and do not represent my employer.');
+  if (s.affiliation && s.disclaimer !== false) lines.push('', 'The views here are my own and do not represent my employer.');
   return lines.join('\n');
 }
+
+// How each destination handles the sender's identity. Shown beside each draft.
+export const IDENTITY_NOTES = {
+  email: 'This goes from your own email account, so the recipient sees your address even if the letter is unsigned. Use a separate address if that matters.',
+  brand: 'Brands may forward letters to the creator.',
+  ftc: 'Can be anonymous. ReportFraud.ftc.gov lets you leave your name and contact details blank.',
+  fda: 'Leave any contact field that is not marked required blank.',
+  platform: 'In-app reports do not show the creator who reported them.',
+  ag: 'Usually not anonymous. Many state forms require your name and address and ask permission to send the complaint to the business (California\'s requires both). If that is a problem, the FTC report covers the same conduct and can be anonymous.',
+  board: 'Depends on the state. Some boards take anonymous complaints (the North Carolina Medical Board does, but warns the licensee may guess who filed); others require a named, signed complaint. Check the board\'s form before filing.',
+  tina: 'TINA.org\'s form asks for your contact details and whether it may share them with journalists and with regulators. Answer No to both to keep your name with TINA.org only.',
+  nad: 'NAD challenges are filed by companies and organizations, not individuals.'
+};
 
 function postRef(c) {
   const creator = c.creator || 'the creator';
@@ -98,7 +128,8 @@ function disclosureSentence(c) {
   return '';
 }
 
-export function brandLetter(c, settings) {
+export function brandLetter(c, settings, opts = {}) {
+  const anon = isAnonymous(settings, opts.signed);
   const claims = confirmedClaims(c);
   const brand = c.brand?.name || '[Brand]';
   const archive = c.archiveUrl ? `\nAn archived copy of the post is available at ${c.archiveUrl}.` : '';
@@ -109,7 +140,7 @@ export function brandLetter(c, settings) {
     body:
 `Dear ${brand} partnerships and compliance team,
 
-I am ${[settings?.name, settings?.credentials].filter(Boolean).join(', ') || '[your name, credentials]'}${settings?.affiliation ? `, ${settings.affiliation}` : ''}. I am writing about ${postRef(c)}, which appears to promote ${brand}${code}.
+${anon ? `I am writing as ${introAs(settings)} about` : `I am ${nameLine(settings)}${settings?.affiliation ? `, ${settings.affiliation}` : ''}. I am writing about`} ${postRef(c)}, which appears to promote ${brand}${code}.
 
 The post makes the following health claims. I have listed each with the current evidence:
 
@@ -121,11 +152,12 @@ I would be grateful if you could review whether this content is consistent with 
 Thank you for your time.
 
 Sincerely,
-${signature(settings)}`
+${signature(settings, anon)}`
   };
 }
 
-export function creatorLetter(c, settings) {
+export function creatorLetter(c, settings, opts = {}) {
+  const anon = isAnonymous(settings, opts.signed);
   const claims = confirmedClaims(c);
   return {
     to: '',
@@ -133,14 +165,14 @@ export function creatorLetter(c, settings) {
     body:
 `Hi ${c.creator || 'there'},
 
-I'm ${[settings?.name, settings?.credentials].filter(Boolean).join(', ') || '[your name, credentials]'}. I saw your post (${c.capture.url}) and wanted to share the evidence on a few of the claims in it, in case it is useful:
+${anon ? (settings?.background?.trim() ? `I'm ${settings.background.trim()}, and I saw` : 'I saw') : `I'm ${nameLine(settings)}. I saw`} your post (${c.capture.url}) and wanted to share the evidence on a few of the claims in it, in case it is useful:
 
 ${claimBlock(claims)}
 ${disclosureSentence(c)}
 I'd be glad to answer questions or point you to more sources. Thanks for reading.
 
 Best,
-${signature(settings)}`
+${signature(settings, anon)}`
   };
 }
 

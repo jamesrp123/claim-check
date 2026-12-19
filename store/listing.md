@@ -1,6 +1,6 @@
 # Store listing text (Chrome Web Store, Edge Add-ons, Firefox AMO)
 
-Version 0.6.0. Paste these into each store's form. Links point to the GitHub repo; they work once it is public.
+Version 0.7.0. Paste these into each store's form. Links point to the GitHub repo; they work once it is public.
 
 ## Shared fields
 

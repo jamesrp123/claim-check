@@ -11,7 +11,7 @@ Claim Check helps you answer sponsored health misinformation with evidence. The 
 - open every cited source and confirm it says what the letter says;
 - confirm the recipient address on the brand's own website or filings;
 - read it once as if you were the recipient.
-If you used an AI assistant to help, the same check applies. You are the author of anything sent under your name.
+If you used an AI assistant to help, the same check applies. You are the author of anything you send, signed or anonymous. Claim Check's drafts are anonymous unless you choose to sign.
 
 **3. Never locate, contact or expose individual people beyond the advertiser.** That means no finding or contacting a creator's customers, followers, reviewers, family, employer or home address. Aggregate public facts are fine (for example, "1,900 public reviews, 143 mention illness"), without names. Write to the **brand** and the **regulators**; a short, polite note to the creator is optional.
 

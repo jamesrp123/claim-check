@@ -10,7 +10,7 @@ Everything you create in Claim Check is stored only in your browser profile's ex
 - text, links and a screenshot of a post you choose to flag (read once, from the tab you flag, when you click);
 - screen recordings you make or import, their transcripts, on-screen text read from them (OCR) and frames;
 - your claim assessments, notes, drafts, sponsor ledgers and research results;
-- your settings, including your name and credentials for letter signatures and, if you add one, an Instagram API access token.
+- your settings, including, only if you enter them, the name, credentials, workplace and email used when you choose to sign a draft (drafts are anonymous by default), and, if you add one, an Instagram API access token.
 
 Removing the extension deletes this data. You can export any case as an HTML or JSON file; what you do with an export is up to you.
 

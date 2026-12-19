@@ -4,7 +4,7 @@ A free, open-source browser extension for clinicians, scientists and creators wh
 
 - No AI service, no account, no server. Everything runs in your browser and your cases stay on your computer.
 - Works in Chrome, Edge, Brave and Firefox on Mac, Windows and Linux. Safari via one conversion step on a Mac.
-- Version 0.6.0. MIT licensed.
+- Version 0.7.0. MIT licensed.
 
 ## Start here (no coding needed)
 
@@ -16,7 +16,7 @@ Set me up with Claim Check. Read https://raw.githubusercontent.com/jamesrp123/cl
 
 It downloads Claim Check, walks you through turning it on in Chrome, then asks which account and post to check. Everything it writes is a draft for you to read. Watch the 2-minute video and copy the sentence at **https://jamesrp123.github.io/claim-check/**
 
-> **Read [the creator guide](docs/creator-guide.md) before you send anything.** Claim Check drafts factual letters; it never sends them. Every letter is your speech, under your name.
+> **Read [the creator guide](docs/creator-guide.md) before you send anything.** Claim Check drafts factual letters; it never sends them. Every letter is your speech, whether you sign it or send it anonymously (the default).
 
 ## What it does
 
@@ -29,7 +29,8 @@ It downloads Claim Check, walks you through turning it on in Chrome, then asks w
    - only include claims you confirmed;
    - stay locked until you tick "I have read this draft…" (any edit un-ticks it);
    - pass a **tone guard** that blocks threats, ultimatums and personal attacks, and warns on legal conclusions;
-   - are never sent by the extension. You copy them or open them in your own email app, and you press send.
+   - are never sent by the extension. You copy them or open them in your own email app, and you press send;
+   - are **anonymous by default**: no name, credentials, workplace or email unless you choose to sign in Settings or on a single letter. You don't need any medical background; an optional "About you" field ("a parent", "a nurse") is all an anonymous draft says about you. Each report tab says whether that place accepts anonymous reports (FTC: yes; most state attorney general forms: no; licensing boards: varies by state).
 
 ### Screen recording
 

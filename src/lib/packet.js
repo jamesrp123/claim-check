@@ -1,6 +1,7 @@
 import { kbEntry } from './claims.js';
 import { VERDICT_LABELS, KB_VERSION } from './claims-kb.js';
 import { dossierHtml } from './dossier-html.js';
+import { isAnonymous } from './letters.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
@@ -26,7 +27,7 @@ export function buildPacketHtml(c, settings) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Evidence packet: ${esc(c.creator || c.capture.title)}</title>
 <style>body{font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;color:#1b1b1b}h1{font-size:1.5rem}h2{font-size:1.15rem;margin-top:2rem;border-bottom:1px solid #ddd}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:.5rem;vertical-align:top;text-align:left}th{background:#f5f5f5}pre{white-space:pre-wrap;background:#f7f7f7;padding:.75rem;border-radius:6px;font-size:13px}img{max-width:100%;border:1px solid #ccc}small,.muted{color:#666}</style></head><body>
 <h1>Evidence packet</h1>
-<p class="muted">Prepared ${esc(new Date().toISOString())} by ${esc([settings?.name, settings?.credentials].filter(Boolean).join(', ') || 'reviewer')} using Claim Check (evidence library ${esc(KB_VERSION)}). Every assessment below was reviewed and confirmed by a person.</p>
+<p class="muted">Prepared ${esc(new Date().toISOString())} by ${esc(isAnonymous(settings) ? ((settings?.background || '').trim() || 'a member of the public') : ([settings?.name, settings?.credentials].filter(Boolean).join(', ') || 'the reviewer'))} using Claim Check (evidence library ${esc(KB_VERSION)}). Every assessment below was reviewed and confirmed by a person.</p>
 <h2>Post</h2>
 <table><tr><th>URL</th><td><a href="${esc(c.capture.url)}">${esc(c.capture.url)}</a></td></tr>
 <tr><th>Creator</th><td>${esc(c.creator || '')}</td></tr>

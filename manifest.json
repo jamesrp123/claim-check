@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Claim Check: Health Sponsor Accountability",
   "short_name": "Claim Check",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Check a health claim against cited evidence, trace who sponsors the post, and draft factual letters that you review and send.",
   "permissions": [
     "activeTab",
