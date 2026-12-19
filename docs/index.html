@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claim Check: check health claims and who's paying for them</title>
+<meta name="description" content="A free tool that checks health claims in social media posts against the evidence, shows who is paid through codes and links, and drafts factual letters and reports you review and send.">
+<style>
+  :root { color-scheme: light dark; --acc: #0d9488; --bg: #ffffff; --fg: #18181b; --mute: #52525b; --card: #f4f4f5; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0e1116; --fg: #f0f3f6; --mute: #a1a1aa; --card: #1a1e25; --acc: #2dd4bf; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 20px; margin: 34px 0 10px; }
+  .lead { color: var(--mute); margin: 0 0 22px; }
+  video { width: 100%; max-height: 78vh; border-radius: 14px; background: #000; display: block; }
+  .cap { color: var(--mute); font-size: 14px; margin-top: 6px; }
+  ul, ol { padding-left: 22px; } li { margin: 6px 0; }
+  .copy { background: var(--card); border-radius: 12px; padding: 14px; }
+  .copy code { display: block; font: 15px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; word-break: break-word; }
+  button { margin-top: 10px; background: var(--acc); color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font: 600 16px/1 inherit; cursor: pointer; }
+  a { color: var(--acc); }
+  .note { background: var(--card); border-radius: 12px; padding: 12px 14px; font-size: 15px; }
+  footer { color: var(--mute); font-size: 14px; margin-top: 40px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Claim Check</h1>
+  <p class="lead">A free tool for checking health claims in social media posts, seeing who gets paid when you buy, and responding through the proper channels. Made by a physician. No coding needed.</p>
+
+  <video src="how-to-video.mp4" controls playsinline preload="metadata"></video>
+  <p class="cap">2-minute how-to with a real example. No sound needed; it has captions.</p>
+
+  <h2>What it does</h2>
+  <ul>
+    <li><strong>Checks the claims.</strong> It compares what a post says against guidelines, regulators and clinical trials, with sources you can click.</li>
+    <li><strong>Follows the money.</strong> It finds discount codes, affiliate links, "comment for a code" DM funnels and the brands behind them.</li>
+    <li><strong>Drafts the response.</strong> It writes factual letters to the brands, plus reports for the FTC, FDA, TINA.org and the platform.</li>
+    <li><strong>You stay in charge.</strong> Nothing is sent for you. You read every draft, and you decide what goes out under your name.</li>
+  </ul>
+
+  <h2>Set it up in one step</h2>
+  <p>You need a computer with Google Chrome and either the <a href="https://openai.com/codex">Codex app</a> (with a paid ChatGPT plan) or the <a href="https://claude.ai/download">Claude app</a> (paid Claude plan, use its Code tab). Start a new chat and paste this:</p>
+  <div class="copy">
+    <code id="prompt">Set me up with Claim Check. Read https://raw.githubusercontent.com/jamesrp123/claim-check/main/START.md and follow it.</code>
+    <button id="copybtn" type="button">Copy</button>
+  </div>
+  <p>It downloads Claim Check, walks you through turning it on in Chrome (4 clicks), then asks which account and post you want to check.</p>
+
+  <h2>Prefer to do it yourself?</h2>
+  <ol>
+    <li><a href="https://github.com/jamesrp123/claim-check/archive/refs/heads/main.zip">Download Claim Check</a> and unzip it.</li>
+    <li>In Chrome, go to <code>chrome://extensions</code>, turn on <strong>Developer mode</strong>, click <strong>Load unpacked</strong> and pick the <code>claim-check-main</code> folder.</li>
+    <li>Click the puzzle piece and pin Claim Check. Open a post and click the Claim Check button.</li>
+  </ol>
+
+  <div class="note">Before you send anything, read the <a href="https://github.com/jamesrp123/claim-check/blob/main/docs/creator-guide.md">creator guide</a>: stick to facts, quotes and sources, and leave out threats or accusations.</div>
+
+  <footer>
+    Free and open source (MIT). No account and no server; your cases stay on your computer.
+    <a href="https://github.com/jamesrp123/claim-check">Source code and full instructions</a>.<br>
+    Not legal or medical advice.
+  </footer>
+</main>
+<script>
+  document.getElementById('copybtn').addEventListener('click', async () => {
+    const t = document.getElementById('prompt').textContent;
+    const b = document.getElementById('copybtn');
+    try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(document.getElementById('prompt')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected: press Cmd+C or Ctrl+C'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 2500);
+  });
+</script>
+</body>
+</html>

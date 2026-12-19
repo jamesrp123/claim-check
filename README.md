@@ -14,7 +14,7 @@ Open the Codex app (with a paid ChatGPT plan) or the Claude app's Code tab (with
 Set me up with Claim Check. Read https://raw.githubusercontent.com/jamesrp123/claim-check/main/START.md and follow it.
 ```
 
-It downloads Claim Check, walks you through turning it on in Chrome, then asks which account and post to check. Everything it writes is a draft for you to read. Watch the 2-minute video: [how-to-video.mp4](https://github.com/jamesrp123/claim-check/raw/main/docs/how-to-video.mp4)
+It downloads Claim Check, walks you through turning it on in Chrome, then asks which account and post to check. Everything it writes is a draft for you to read. Watch the 2-minute video and copy the sentence at **https://jamesrp123.github.io/claim-check/**
 
 > **Read [the creator guide](docs/creator-guide.md) before you send anything.** Claim Check drafts factual letters; it never sends them. Every letter is your speech, under your name.
 

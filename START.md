@@ -4,7 +4,7 @@
 
 > Set me up with Claim Check. Read https://raw.githubusercontent.com/jamesrp123/claim-check/main/START.md and follow it.
 
-Watch the 2-minute video: [how-to-video.mp4](https://github.com/jamesrp123/claim-check/raw/main/docs/how-to-video.mp4)
+Watch the 2-minute video: https://jamesrp123.github.io/claim-check/
 
 ---
 
