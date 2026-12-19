@@ -6,6 +6,16 @@ A free, open-source browser extension for clinicians, scientists and creators wh
 - Works in Chrome, Edge, Brave and Firefox on Mac, Windows and Linux. Safari via one conversion step on a Mac.
 - Version 0.6.0. MIT licensed.
 
+## Start here (no coding needed)
+
+Open the Codex app (with a paid ChatGPT plan) or the Claude app's Code tab (with a paid Claude plan), start a new chat, and paste:
+
+```
+Set me up with Claim Check. Read https://raw.githubusercontent.com/jamesrp123/claim-check/main/START.md and follow it.
+```
+
+It downloads Claim Check, walks you through turning it on in Chrome, then asks which account and post to check. Everything it writes is a draft for you to read. Watch the 2-minute video: [how-to-video.mp4](https://github.com/jamesrp123/claim-check/raw/main/docs/how-to-video.mp4)
+
 > **Read [the creator guide](docs/creator-guide.md) before you send anything.** Claim Check drafts factual letters; it never sends them. Every letter is your speech, under your name.
 
 ## What it does
