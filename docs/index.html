@@ -23,6 +23,11 @@
   a { color: var(--acc); }
   .note { background: var(--card); border-radius: 12px; padding: 12px 14px; font-size: 15px; }
   footer { color: var(--mute); font-size: 14px; margin-top: 40px; }
+  .help { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px; border-radius: 10px; background: var(--acc); color: #fff; font-weight: 600; text-decoration: none; }
+  .btn.alt { background: var(--card); color: var(--fg); }
+  .fab { position: fixed; right: 16px; bottom: 16px; z-index: 10; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+  @media print { .fab { display: none; } }
 </style>
 </head>
 <body>
@@ -58,12 +63,21 @@
 
   <div class="note">Before you send anything, read the <a href="https://github.com/jamesrp123/claim-check/blob/main/docs/creator-guide.md">creator guide</a>: stick to facts, quotes and sources, and leave out threats or accusations.</div>
 
+  <h2 id="help">Stuck? Get help</h2>
+  <p>If something doesn't work, tell me what happened and I'll help you fix it. Paste any error message exactly, and leave out passwords or private information.</p>
+  <div class="help">
+    <a class="btn" href="https://github.com/jamesrp123/claim-check/issues/new?template=help.md">Report a problem</a>
+    <a class="btn alt" href="https://ig.me/m/plumb_james">Message me on Instagram</a>
+  </div>
+  <p class="cap">Reporting a problem needs a free GitHub account. No account? Send me a message on Instagram instead.</p>
+
   <footer>
     Free and open source (MIT). No account and no server; your cases stay on your computer.
     <a href="https://github.com/jamesrp123/claim-check">Source code and full instructions</a>.<br>
     Not legal or medical advice.
   </footer>
 </main>
+<a class="btn fab" href="#help">Help</a>
 <script>
   document.getElementById('copybtn').addEventListener('click', async () => {
     const t = document.getElementById('prompt').textContent;
