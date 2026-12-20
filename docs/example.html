@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claim Check: an example case</title>
+<meta name="description" content="A worked example of a Claim Check case: how a health claim made by a supplement seller is captured, verified live, checked against a license lookup, sorted into factual disease claims versus opinion, and routed to the right agency. Laid out as a step-by-step instrument-style walkthrough with quotes, a claim table and a filing plan. Also called a case study or sample report.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--card:light-dark(#f4f4f5,#1a1e25);--ink:light-dark(#18181b,#f0f3f6);--mute:light-dark(#52525b,#a1a1aa);--line:light-dark(#d4d4d8,#2e333b);--acc:light-dark(#0d9488,#2dd4bf);--hot:light-dark(#c2410c,#fb923c);--ok:light-dark(#1b6b3a,#5fcf8a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header{padding:48px 0 28px}
+h1{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:700;margin:0 0 14px;letter-spacing:-.01em}
+h2{font-size:clamp(22px,3.4vw,30px);line-height:1.15;margin:0 0 12px}
+p{max-width:68ch;margin:0 0 12px}
+.lede{font-size:18px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute);border-left:3px solid var(--acc);padding-left:10px;margin-top:16px}
+/* instrument scale */
+.scale{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 18px 18px;margin:8px 0 40px}
+.track{position:relative;height:6px;background:var(--line);border-radius:3px;margin:34px 6px 18px}
+.fill{position:absolute;inset:0 auto 0 0;width:100%;background:linear-gradient(90deg,var(--ink),var(--acc));border-radius:3px}
+.ticks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.tick{position:relative;padding-top:6px}
+.tick b{display:block;font-size:15px}
+.tick span{display:block;font-size:13px;color:var(--mute);line-height:1.35}
+.tick i{position:absolute;top:-30px;left:0;width:14px;height:14px;border-radius:50%;background:var(--card);border:3px solid var(--ink)}
+.tick:last-child i{border-color:var(--acc)}
+.readout{display:flex;flex-wrap:wrap;gap:10px 28px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.readout div{font-size:13px;color:var(--mute)}
+.readout strong{display:block;font-size:28px;color:var(--ink);font-weight:700;line-height:1.1}
+.readout .hot strong{color:var(--hot)}
+@media(max-width:720px){.ticks{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:22px}.track{display:none}.tick i{position:static;display:inline-block;vertical-align:-2px;margin-right:6px}.tick b{display:inline}}
+section{padding:34px 0;border-top:1px solid var(--line)}
+.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:16px}
+blockquote{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:17px}
+blockquote small{display:block;margin-top:8px;font-size:13px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;margin-top:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:500}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.d{color:var(--hot)}.o{color:var(--mute)}.w{color:var(--ok)}
+ol.route{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+ol.route li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+ol.route li b{grid-row:span 2;font-size:26px;line-height:1;color:var(--acc)}
+ol.route li span{color:var(--mute);font-size:14px}
+.cta{display:inline-block;margin-top:10px;background:var(--ink);color:var(--bg);text-decoration:none;padding:12px 18px;border-radius:10px;font-weight:500}
+.cta:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+footer{padding:30px 0 50px;font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+<p style="margin:0 0 18px"><a href="./" style="color:var(--acc)">← Claim Check</a></p>
+<h1>One case, start to finish: how Claim Check turns a sales page into a complaint</h1>
+<p class="lede">A physician-owned supplement brand was selling organ capsules with disease claims on its own storefront. Here's how the case was built in one afternoon, using only public pages.</p>
+<div class="scale" aria-label="Case progress">
+<div class="readout">
+<div><strong>10</strong>seller pages read live</div>
+<div class="hot"><strong>4</strong>disease claims documented</div>
+<div><strong>1</strong>license verified</div>
+<div><strong>4</strong>drafts ready</div>
+</div>
+<div class="track"><div class="fill"></div></div>
+<div class="ticks" id="ticks"></div>
+</div>
+<p class="note">The seller isn't named here. This page shows the method, and nothing in it has been filed yet. All quotes were read live on the seller's site on December 20, 2026.</p>
+</header>
+
+<section>
+<h2>1. Capture the exact words, not a summary</h2>
+<p>Each claim is copied verbatim with its URL and the date it was seen. Product pages carried the standard FDA disclaimer. The store's home page carried these claims with no disclaimer beside them.</p>
+<div class="quotes">
+<blockquote>"Improve autoimmune illnesses"<small>Home page, gut product</small></blockquote>
+<blockquote>"Allergy Symptom Relief"<small>Product bundle sold for allergies</small></blockquote>
+<blockquote>"Improve fertility" and "improve menstrual dysfunction"<small>Home page, women's product</small></blockquote>
+<blockquote>"Reduce fracture risk"<small>Home page, bone product</small></blockquote>
+<blockquote>"Proven Fertility Support To Help You Have a Healthy Pregnancy"<small>Fertility landing page, no product trial found</small></blockquote>
+<blockquote>"No added hormones," next to advice that "thyroid hormone adjustments can typically take 5-7 days"<small>Thyroid-gland product</small></blockquote>
+</div>
+</section>
+
+<section>
+<h2>2. Check the license at the source</h2>
+<p>A credential claim is checked against the state board's own lookup, never against a directory site. Here, the state record showed an active license with no public discipline. It also showed that the seller listed only one ABMS board certification, while their channel says "double board certified."</p>
+<p>The same check keeps the case honest: the license is clean, so the complaint is about advertising, not about patient care.</p>
+</section>
+
+<section>
+<h2>3. Separate claims that break rules from opinions that don't</h2>
+<p>Diet opinions are protected speech, however wrong they are. A product claim to treat a disease is a regulatory matter. Only the second kind goes in a complaint.</p>
+<table class="stack">
+<thead><tr><th>Statement</th><th>Type</th><th>Why</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</section>
+
+<section>
+<h2>4. Send it to the agency that can act</h2>
+<ol class="route" id="route"></ol>
+</section>
+
+<section>
+<h2>5. Keep it factual, and let a human press send</h2>
+<p>Every draft quotes the page, cites the rule and stops there: no words like "fraud" and no guesses about motive. Claim Check never files or emails anything itself. The person reviews each draft and submits it.</p>
+<a class="cta" href="./">Set up Claim Check</a>
+</section>
+</div>
+<footer><div class="wrap">Regulations cited: 21 CFR 101.93(g) (FDA disease claims for supplements); FTC Health Products Compliance Guidance (Dec 2022); California Business and Professions Code §651. Thyroid supplement testing: Kang et al., Thyroid 2013;23:1233-7.</div></footer>
+<script>
+{
+const steps=[["Capture","verbatim quote, URL, date"],["Verify live","re-read every page"],["License","state board lookup"],["Classify","disease claim vs opinion"],["Route","FDA, FTC, state board, retailer"],["Draft","you review and send"]];
+document.getElementById('ticks').innerHTML=steps.map(s=>`<div class="tick"><i></i><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+const rows=[["\"Improve autoimmune illnesses\"","d","Disease claim","Names a class of disease (21 CFR 101.93(g)(2)(i))"],["\"Allergy Symptom Relief\"","d","Disease claim","Targets symptoms of a disease"],["\"Proven Fertility Support\"","d","Unsupported \"proven\"","Needs trial evidence on the product itself (FTC)"],["\"No added hormones\" on a thyroid-gland product","d","Safety issue","Thyroid tissue can contain T3/T4; dosing text implies a hormone effect"],["\"Double board certified\"","d","Credential claim","Second board isn't ABMS (CA B&P §651)"],["\"Anemia\" bundle","w","Weak","Classic nutrient deficiency is excluded from the disease definition"],["\"Diet reversed my patients' disease\"","o","Opinion","Diet advocacy, not a claim tied to one product"]];
+document.getElementById('rows').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td><span class="tag ${r[1]}">${r[2]}</span></td><td>${r[3]}</td></tr>`).join('');
+const route=[["FDA, unlawful sales form","Disease claims on a supplement storefront, plus a request to test the thyroid product for hormone content"],["FTC","Unsupported \"proven\" claim and a misleading \"practicing doctor\" line"],["State medical board","Narrow: board-certification advertising by a licensee"],["Retailer letter","The store that shelves the product with the autoimmune claim"]];
+document.getElementById('route').innerHTML=route.map((r,i)=>`<li><b>${i+1}</b><strong>${r[0]}</strong><span>${r[1]}</span></li>`).join('');
+}
+</script>
+</body>
+</html>
